@@ -60,6 +60,48 @@ describe("config", () => {
     assert.equal(config.services.npm, undefined)
   })
 
+  it("reads a file that is empty or all comments as nothing set", () => {
+    for (const body of ["", "# timeout: 5000\n"]) {
+      const dir = home()
+      write(dir, "config.yml", body)
+      write(dir, "config.d/10-npm.yml", "services:\n  npm: {}\n")
+      const config = loadConfig(envFor(dir))
+      assert.deepEqual(Object.keys(config.services), ["npm"])
+      assert.equal(config.source, "file")
+    }
+  })
+
+  it("expands anchors and merge keys", () => {
+    const dir = home()
+    write(
+      dir,
+      "config.yml",
+      [
+        "shared: &shared",
+        "  kind: statuspage",
+        "  url: https://status.example.com",
+        "services:",
+        "  acme:",
+        "    <<: *shared",
+        "    name: Acme",
+        "",
+      ].join("\n"),
+    )
+    const { acme } = loadConfig(envFor(dir)).services
+    assert.equal(acme.name, "Acme")
+    assert.equal(acme.url, "https://status.example.com")
+  })
+
+  it("rejects a file holding several documents", () => {
+    const dir = home()
+    const path = write(dir, "config.yml", "view: list\n---\nview: board\n")
+    assert.throws(
+      () => loadConfig(envFor(dir)),
+      (error: Error) =>
+        error instanceof ConfigError && error.message.startsWith(path),
+    )
+  })
+
   it("INCIDENTS_CONFIG replaces config.yml and config.d", () => {
     const dir = home()
     write(dir, "config.yml", "services:\n  github: {}\n")
