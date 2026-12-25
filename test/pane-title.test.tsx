@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import { stripVTControlCharacters } from "node:util"
+import { colors } from "@kud/ink-ui"
 import chalk from "chalk"
 import { render } from "ink-testing-library"
 import { render as renderAt } from "ink"
@@ -12,9 +13,14 @@ import { FilterList, PaneTitle } from "../src/ui/filter-column.js"
 // Colour is the point here, so this file forces it on.
 chalk.level = 3
 
+const sgr = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+  return `\u001b[38;2;${r};${g};${b}m`
+}
+
 describe("pane title", () => {
   const ACCENT = "\u001b[38;2;255;140;0m"
-  const MUTED = "\u001b[38;2;117;118;126m"
+  const MUTED = sgr(colors.muted)
 
   it("marks focus with bold bright text over an accent underline, no fill", () => {
     const { lastFrame, unmount } = render(
@@ -58,7 +64,7 @@ describe("pane title", () => {
 })
 
 describe("filter list", () => {
-  const MUTED = "\u001b[38;2;117;118;126m"
+  const MUTED = sgr(colors.muted)
   const RED = "\u001b[38;2;255;83;100m"
   const item = (count: number) => ({
     id: "major" as const,
@@ -181,7 +187,7 @@ describe("selection without colour", () => {
 
 describe("selection on a neutral card", () => {
   it("a selected pinned ok card takes the bright grey frame", async () => {
-    const GREY = "\u001b[38;2;153;153;153m"
+    const GREY = sgr(colors.secondary)
     const base = mockSource(2)
     const source = {
       ...base,

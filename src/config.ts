@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
-import { load } from "js-yaml"
+import { CORE_SCHEMA, loadAll, mergeTag } from "js-yaml"
 import { isSort, type Sort } from "./sort.js"
 import { isView, type View } from "./view.js"
 import {
@@ -34,9 +34,17 @@ interface ConfigFile {
 const configHome = (env: NodeJS.ProcessEnv): string =>
   join(env.XDG_CONFIG_HOME || join(homedir(), ".config"), "incidents")
 
+// js-yaml only merges `<<` keys when asked to.
+const YAML_SCHEMA = CORE_SCHEMA.withTags(mergeTag)
+
 const readFile = (path: string): ConfigFile => {
   try {
-    const parsed = load(readFileSync(path, "utf8"))
+    // `load` refuses a file that is empty or all comments; here it means "nothing set".
+    const documents = loadAll(readFileSync(path, "utf8"), {
+      schema: YAML_SCHEMA,
+    })
+    if (documents.length > 1) throw new Error("expected a single document")
+    const parsed = documents[0]
     if (parsed === undefined || parsed === null) return {}
     if (typeof parsed !== "object" || Array.isArray(parsed))
       throw new Error("expected a mapping at the top level")
