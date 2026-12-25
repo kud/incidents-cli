@@ -44,22 +44,22 @@
   "dependencies": {
     "@kud/ink-ui": "0.44.1",
     "chalk": "6.0.1",
-    "commander": "14.0.0",
+    "commander": "15.1.0",
     "ink": "8.0.0",
-    "js-yaml": "4.3.2",
+    "js-yaml": "5.6.1",
     "react": "19.3.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@kud/cli-shot": "0.3.0",
     "@types/js-yaml": "4.0.9",
-    "@types/node": "24.3.1",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.0",
     "eslint": "10.14.0",
     "ink-testing-library": "4.0.0",
     "prettier": "3.10.1",
     "tsx": "4.20.5",
-    "typescript": "5.9.2",
+    "typescript": "7.1.2",
     "typescript-eslint": "8.72.2"
   },
   "overrides": {
